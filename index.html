@@ -3,105 +3,86 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f3f0e9">
-  <title>Today — date widget</title>
+  <meta name="theme-color" content="#ffffff">
+  <title>Today</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
       color-scheme: light;
-      --paper: #f3f0e9;
-      --card: #fbfaf7;
-      --ink: #24231f;
-      --muted: #817d74;
-      --rule: #e5e0d6;
+      --paper: #fff;
+      --ink: #111;
+      --line: #e9e9e9;
     }
     * { box-sizing: border-box; }
     html, body { width: 100%; min-height: 100%; margin: 0; }
     body {
       display: grid;
       place-items: center;
-      padding: 18px;
+      padding: 14px;
       background: var(--paper);
       color: var(--ink);
-      font-family: Inter, "Helvetica Neue", Arial, sans-serif;
+      font-family: "Poppins", "Avenir Next", Avenir, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
     .widget {
-      position: relative;
-      width: min(100%, 420px);
-      min-height: 248px;
-      overflow: hidden;
-      padding: 27px 30px 25px;
-      border: 1px solid rgba(36, 35, 31, .07);
-      border-radius: 13px;
-      background: var(--card);
-      box-shadow: 0 8px 28px rgba(45, 40, 30, .055);
-      animation: arrive .55s ease-out both;
+      width: min(100%, 440px);
+      min-height: 176px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 30px 32px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 5px 22px rgba(0, 0, 0, .045);
+      animation: arrive .45s ease-out both;
     }
-    .topline, .bottomline { display: flex; align-items: center; justify-content: space-between; }
-    .eyebrow, .year, .caption {
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: .18em;
-      text-transform: uppercase;
+    .greeting {
+      margin: 0;
+      font-size: clamp(21px, 6vw, 29px);
+      font-weight: 500;
+      letter-spacing: -.055em;
+      line-height: 1.35;
     }
-    .eyebrow { color: var(--muted); }
-    .year { color: #aaa59a; font-variant-numeric: tabular-nums; }
-    .date-row { display: flex; align-items: center; gap: 19px; margin: 32px 0 28px; }
-    .day {
-      font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
-      font-size: clamp(92px, 26vw, 124px);
+    .date {
+      margin: 9px 0 0;
+      color: #666;
+      font-size: clamp(12px, 3.5vw, 14px);
       font-weight: 400;
-      letter-spacing: -.095em;
-      line-height: .78;
-      font-variant-numeric: lining-nums;
+      letter-spacing: .015em;
+      line-height: 1.6;
     }
-    .month-wrap { display: flex; flex-direction: column; gap: 8px; padding-top: 5px; }
-    .month {
-      font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-      font-size: clamp(25px, 7vw, 31px);
-      letter-spacing: -.035em;
-      line-height: 1;
+    @keyframes arrive {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    .weekday { color: var(--muted); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
-    .bottomline { padding-top: 15px; border-top: 1px solid var(--rule); }
-    .caption { color: #aaa59a; font-size: 9px; }
-    .ornament { display: flex; align-items: center; gap: 5px; color: #a59f92; }
-    .ornament span { width: 3px; height: 3px; border-radius: 50%; background: currentColor; }
-    .ornament i { width: 16px; height: 1px; background: currentColor; }
-    @keyframes arrive { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
     @media (prefers-reduced-motion: reduce) { .widget { animation: none; } }
   </style>
 </head>
 <body>
-  <main class="widget" aria-label="Today's date">
-    <div class="topline">
-      <span class="eyebrow">A moment in time</span>
-      <span class="year" id="year"></span>
-    </div>
-    <div class="date-row">
-      <span class="day" id="day"></span>
-      <div class="month-wrap">
-        <span class="month" id="month"></span>
-        <span class="weekday" id="weekday"></span>
-      </div>
-    </div>
-    <div class="bottomline">
-      <span class="caption">Today, gently</span>
-      <span class="ornament" aria-hidden="true"><span></span><i></i><span></span></span>
-    </div>
+  <main class="widget" aria-label="Today's greeting and date">
+    <p class="greeting" id="greeting"></p>
+    <p class="date" id="date"></p>
   </main>
   <script>
-    const today = new Date();
+    const now = new Date();
+    const hour = now.getHours();
+    const greeting = hour < 12 ? 'good morning' : hour < 17 ? 'good afternoon' : 'good evening';
     const parts = new Intl.DateTimeFormat('en-US', {
-      year: 'numeric', month: 'long', day: 'numeric', weekday: 'long'
-    }).formatToParts(today).reduce((result, part) => {
+      weekday: 'long', month: 'long', day: 'numeric'
+    }).formatToParts(now).reduce((result, part) => {
       result[part.type] = part.value;
       return result;
     }, {});
-    document.getElementById('year').textContent = parts.year;
-    document.getElementById('day').textContent = parts.day;
-    document.getElementById('month').textContent = parts.month;
-    document.getElementById('weekday').textContent = parts.weekday;
+    const day = Number(parts.day);
+    const ordinal = day % 100 >= 11 && day % 100 <= 13
+      ? 'th'
+      : ({ 1: 'st', 2: 'nd', 3: 'rd' }[day % 10] || 'th');
+
+    document.getElementById('greeting').textContent = `${greeting}, tristan.`;
+    document.getElementById('date').textContent = `it is ${parts.weekday}, ${parts.month} ${day}${ordinal}.`;
   </script>
 </body>
 </html>
